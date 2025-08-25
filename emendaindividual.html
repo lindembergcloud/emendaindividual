@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Emenda Individual - Transferência com Finalidade Definida - 2024</title> 
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    h2 { margin: 16px; }
+    #map { height: 80vh; width: 100%; border-top: 1px solid #e5e5e5; }
+  </style>
+</head>
+<body>
+  <h2>Emenda Individual - Transferência com Finalidade Definida - 2024</h2>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    var map = L.map('map');
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    function getColor(valor) {
+      return valor > 20000000 ? '#08306b' :
+             valor > 10000000 ? '#08519c' :
+             valor > 5000000  ? '#2171b5' :
+             valor > 2000000  ? '#4292c6' :
+             valor > 1000000  ? '#6baed6' :
+             valor > 0        ? '#9ecae1' :
+                                '#f0f0f0';
+    }
+
+    const valores = {
+      "Alvarães": 3300000,
+      "Amaturá": 1500000,
+      "Anamã": 2000000,
+      "Anori": 2751366,
+      "Apuí": 2000000,
+      "Atalaia do Norte": 500000,
+      "Autazes": 3250000,
+      "Barcelos": 3500000,
+      "Barreirinha": 1000000,
+      "Benjamin Constant": 3200000,
+      "Beruri": 0,
+      "Boa Vista do Ramos": 1800000,
+      "Boca do Acre": 1000000,
+      "Borba": 2550000,
+      "Caapiranga": 2500000,
+      "Canutama": 1500000,
+      "Carauari": 6000000,
+      "Careiro": 3399971,
+      "Careiro da Várzea": 2838525,
+      "Coari": 5537128.83,
+      "Codajás": 2250000,
+      "Eirunepé": 6500000,
+      "Envira": 0,
+      "Fonte Boa": 6000000,
+      "Guajará": 500000,
+      "Humaitá": 6335792,
+      "Ipixuna": 3700000,
+      "Iranduba": 4200000,
+      "Itacoatiara": 5750000,
+      "Itamarati": 2399910,
+      "Itapiranga": 1500000,
+      "Japurá": 2500000,
+      "Juruá": 0,
+      "Jutaí": 2000000,
+      "Lábrea": 4000000,
+      "Manacapuru": 13602747,
+      "Manaquiri": 230000,
+      "Manaus": 36899959.73,
+      "Manicoré": 8989181,
+      "Maraã": 4274317,
+      "Maués": 2417896,
+      "Nhamundá": 3470261,
+      "Nova Olinda do Norte": 2500000,
+      "Novo Airão": 2500000,
+      "Novo Aripuanã": 2000000,
+      "Parintins": 14767960,
+      "Pauini": 500000,
+      "Presidente Figueiredo": 500000,
+      "Rio Preto da Eva": 5536000,
+      "Santa Isabel do Rio Negro": 2000000,
+      "Santo Antônio do Içá": 3000000,
+      "São Gabriel da Cachoeira": 2500000,
+      "São Paulo de Olivença": 5700000,
+      "São Sebastião do Uatumã": 500000,
+      "Silves": 1000000,
+      "Tabatinga": 5283728,
+      "Tapauá": 3600000,
+      "Tefé": 14185793,
+      "Tonantins": 1500000,
+      "Uarini": 1000000,
+      "Urucará": 2100000,
+      "Urucurituba": 0
+    };
+
+    fetch("https://raw.githubusercontent.com/tbrugz/geodata-br/master/geojson/geojs-13-mun.json")
+      .then(res => res.json())
+      .then(data => {
+        const layer = L.geoJSON(data, {
+          style: function(feature) {
+            const nome = feature.properties.name;
+            const valor = valores[nome] || 0;
+            return {
+              color: "#1f2937",
+              weight: 1,
+              fillColor: getColor(valor),
+              fillOpacity: 0.75
+            };
+          },
+          onEachFeature: function (feature, lyr) {
+            const nome = feature.properties.name;
+            const temValor = nome in valores;
+            const valorFmt = temValor
+                ? valores[nome].toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+                : "Sem valor";
+            lyr.bindTooltip(`<b>${nome}</b><br>Valor empenhado: ${valorFmt}`, { sticky: true });
+            lyr.on('mouseover', function(e){ e.target.setStyle({ weight: 2 }); });
+            lyr.on('mouseout',  function(e){ e.target.setStyle({ weight: 1 }); });
+          }
+        }).addTo(map);
+
+        map.fitBounds(layer.getBounds());
+      });
+  </script>
+</body>
+</html>
